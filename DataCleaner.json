@@ -1,0 +1,242 @@
+{
+  "name": "DataCleaner",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -832,
+        -128
+      ],
+      "id": "e97f0752-b174-4e3d-9eb3-cc6b72318a29",
+      "name": "When chat message received",
+      "webhookId": "6ad994b5-749e-4b82-a171-8b5aa073630e"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "3d25c3e8-4b74-4a51-aace-ff681943d704",
+              "name": "Full Name",
+              "value": "={{ $json.name }}",
+              "type": "string"
+            },
+            {
+              "id": "e79ade9a-3d24-488a-a5c0-e0ec82271f13",
+              "name": "Email",
+              "value": "={{ $json.email }}",
+              "type": "string"
+            },
+            {
+              "id": "3b3129b8-f590-4912-a34b-c0275652d259",
+              "name": "Country",
+              "value": "={{ $json.country }}",
+              "type": "string"
+            },
+            {
+              "id": "9cc97305-0550-437c-98ce-682874c1cde8",
+              "name": "ID",
+              "value": "={{ $json.id }}",
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -416,
+        -192
+      ],
+      "id": "05dd378f-1155-4be6-8944-ed4e39153645",
+      "name": "Transform Data"
+    },
+    {
+      "parameters": {
+        "operation": "getAllPeople"
+      },
+      "type": "n8n-nodes-base.n8nTrainingCustomerDatastore",
+      "typeVersion": 1,
+      "position": [
+        -560,
+        -192
+      ],
+      "id": "873832ee-3512-4b0b-83c8-2a99c7382b26",
+      "name": "Test Data"
+    },
+    {
+      "parameters": {
+        "operation": "insert",
+        "collection": "data",
+        "fields": "document",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.mongoDb",
+      "typeVersion": 1.2,
+      "position": [
+        176,
+        -208
+      ],
+      "id": "ac105463-5962-48aa-9ac2-bd562904000d",
+      "name": "Insert documents",
+      "credentials": {
+        "mongoDb": {
+          "id": "ixt4IzXnPiNW2b2J",
+          "name": "MongoDB account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "collection": "data",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.mongoDb",
+      "typeVersion": 1.2,
+      "position": [
+        -816,
+        -288
+      ],
+      "id": "ffb92889-6fec-414f-8f46-91b4eabe9ae1",
+      "name": "Find documents",
+      "credentials": {
+        "mongoDb": {
+          "id": "ixt4IzXnPiNW2b2J",
+          "name": "MongoDB account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "e8fb2296-a12e-4f5f-bfcf-88292ff1a12e",
+              "leftValue": "={{ $json.Country }}",
+              "rightValue": "null",
+              "operator": {
+                "type": "string",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -256,
+        -192
+      ],
+      "id": "f24b7719-bad3-4be0-a17c-68b74ffd55d4",
+      "name": "removing null values"
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\nconst document = items.map((item) => item.json);\nreturn { document };\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -16,
+        -208
+      ],
+      "id": "34de5953-a993-40c4-9f96-78c6c6a7b60a",
+      "name": "convert document to array"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "Test Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Test Data": {
+      "main": [
+        [
+          {
+            "node": "Transform Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Transform Data": {
+      "main": [
+        [
+          {
+            "node": "removing null values",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find documents": {
+      "main": [
+        [
+          {
+            "node": "Test Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "removing null values": {
+      "main": [
+        [
+          {
+            "node": "convert document to array",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "convert document to array": {
+      "main": [
+        [
+          {
+            "node": "Insert documents",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "ea0a7980-b878-4fe3-9b84-f33b4b84b3c9",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "0193468748c09c94a373dde596fbde0da261c49cfb43c059164e213e9db1028e"
+  },
+  "id": "x1nbEe4icGujihq8",
+  "tags": []
+}
